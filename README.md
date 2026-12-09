@@ -46,7 +46,7 @@
 ### What to Expect
 - [x] Training code for T4GS 4D Gaussian reconstruction. <br>
 - [x] Camera-controllable video generation (VDM) code. <br>
-- [ ] 4D feature lifting code. <br>
+- [x] 4D feature lifting code (example: Wan VAE latents). <br>
 - [x] Pretrained T4GS weights (paper setting). <br>
 
 ## Installation
@@ -123,6 +123,30 @@ bash scripts/train.sh trainer.max_steps=10000 wandb.mode=online
 
 Logging to wandb is disabled by default (`wandb.mode=disabled`).
 
+## 4D Feature Lifting
+
+[`scripts/vae_lifting`](scripts/vae_lifting) lifts 2D features onto the T4GS Gaussians, with Wan2.1 VAE latents on Spring as the example (the paper's experiments lift DINOv3, VGGT and LSeg features).
+
+```bash
+pip install --no-build-isolation ./submodules/diff_gaussian_rasterization_feature
+
+# 1. Encode the teacher latents
+python scripts/vae_lifting/prepare_latents.py \
+    --spring-root /path/to/Spring --vae /path/to/Wan2.1_VAE.pth --output /path/to/spring_vae_latents
+
+# 2. Train the feature stream on the frozen T4GS checkpoint
+python scripts/vae_lifting/train.py \
+    --checkpoint /path/to/t4gs.ckpt --spring-root /path/to/Spring \
+    --latents /path/to/spring_vae_latents --run outputs/vae_lifting
+
+# 3. Lift and render the latents of one window
+python scripts/vae_lifting/render.py \
+    --checkpoint /path/to/t4gs.ckpt --features outputs/vae_lifting/best.ckpt \
+    --spring-root /path/to/Spring --vae /path/to/Wan2.1_VAE.pth --scene 0014
+```
+
+The feature stream reuses the attention of the frozen Gaussian decoder and is trained for 5,000 steps on one GPU (AdamW, lr 1e-4) with an MSE loss on the rendered latents; Spring scenes `0014` and `0038` are held out for validation. `Wan2.1_VAE.pth` is available from [Wan-AI/Wan2.1-VACE-1.3B](https://huggingface.co/Wan-AI/Wan2.1-VACE-1.3B). Pretrained feature weights are not provided.
+
 ## Camera-Controllable Video Generation (VDM)
 
 T4GS renders of a monocular video serve as a motion-aware anchor for camera-controllable video generation with a video diffusion model (Wan2.1-VACE-1.3B). The code is included under [submodules/DiffSynth-Studio](submodules/DiffSynth-Studio); please follow [submodules/DiffSynth-Studio/README.md](submodules/DiffSynth-Studio/README.md) for training and inference.
@@ -140,7 +164,7 @@ T4GS renders of a monocular video serve as a motion-aware anchor for camera-cont
 
 ## License
 
-The code written for this project is released under the [MIT License](LICENSE). Third-party code included in this repository (VGGT, MoGe, DINOv2, CroCo utilities, CoWTracker, the Gaussian rasterizer, DiffSynth-Studio) remains under its own license, several of which are **non-commercial**; see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+The code written for this project is released under the [MIT License](LICENSE). Third-party code included in this repository (VGGT, MoGe, DINOv2, CroCo utilities, CoWTracker, the Gaussian rasterizers, DiffSynth-Studio) remains under its own license, several of which are **non-commercial**; see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 The released weights are initialized from C3G, whose backbone comes from [VGGT-1B](https://huggingface.co/facebook/VGGT-1B) (CC BY-NC 4.0), and are released under **CC BY-NC 4.0 (non-commercial use only)**.
 

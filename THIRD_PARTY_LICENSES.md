@@ -13,9 +13,10 @@ is therefore subject to those terms.
 | CroCo / DUSt3R utilities (Naver) | `src/model/encoder/backbone/croco/misc.py` | CC BY-NC-SA 4.0, non-commercial |
 | CoWTracker (Meta) | `submodules/cowtracker/` | FAIR Noncommercial Research License ([LICENSE](submodules/cowtracker/LICENSE)) |
 | Differential Gaussian Rasterization (Inria / MPII) | `submodules/diff_gaussian_rasterization_w_pose/` | Gaussian-Splatting License, non-commercial ([LICENSE.md](submodules/diff_gaussian_rasterization_w_pose/LICENSE.md)) |
+| Differential Gaussian Rasterization with feature channels (Inria / MPII) | `submodules/diff_gaussian_rasterization_feature/` | Gaussian-Splatting License, non-commercial ([LICENSE.md](submodules/diff_gaussian_rasterization_feature/LICENSE.md)) |
 | GLM | `submodules/diff_gaussian_rasterization_w_pose/third_party/glm` | MIT / Happy Bunny License |
 | DiffSynth-Studio | `submodules/DiffSynth-Studio/` | Apache-2.0 ([LICENSE](submodules/DiffSynth-Studio/LICENSE)) |
 
 Models downloaded at run time are governed by their own terms: MoGe-2 (`Ruicheng/moge-2-vitl-normal`),
-CoWTracker weights, torchvision RAFT, and Wan2.1 for the video generation module. The released T4GS weights are
+CoWTracker weights, torchvision RAFT, and Wan2.1 for the video generation module and the feature lifting example. The released T4GS weights are
 initialized from C3G and VGGT and are provided for research purposes.
